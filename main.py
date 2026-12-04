@@ -16,7 +16,9 @@ set_site_information(
         sources=["I worked on it with help from a LLM", "Code help request.pdf",
         "Code help request (1).pdf","Code help request (2).pdf", "Code help request (3).pdf",
         "Code help request (4).pdf", "Code help request (5).pdf",
-        "Code help request (6).pdf", "Code help request (7).pdf", "Review Code Requirements.pdf"],
+        "Code help request (6).pdf", "Code help request (7).pdf", "Code help request (8).pdf",
+        "Code help request (9).pdf", "Code help request (10).pdf", "Code help request (11).pdf"          
+"Review Code Requirements.pdf"],
         planning=["Copy of CS1 Final Project 0_ Pick a Problem (1).docx",
         "Copy of CS1 Final Project 1_ Design (1).docx"],
         links=["https://github.com/ekoaskew-spec/CISC-Win-Simulator-"]
