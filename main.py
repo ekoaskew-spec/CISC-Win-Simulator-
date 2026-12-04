@@ -1,6 +1,9 @@
 from drafter import *
 from dataclasses import dataclass
 import random
+#this imports a random number when called
+
+set_website_style("brutal")
 
 hide_debug_information()
 set_website_title("Your Drafter Website")
@@ -8,9 +11,14 @@ set_website_framed(False)
 
 set_site_information(
         author="Eko Askew",
-        description="My site is a win simulator for soccer games. The user inputs information about the teams and the site outputs the simulated match",
-        sources=["I worked on it with help from a LLM", "Code help request.pdf", "Code help request (1).pdf", "Code help request (2).pdf", "Code help request (3).pdf", "Code help request (4).pdf", "Code help request (5).pdf", "Code help request (6).pdf", "Code help request (7).pdf", "Review Code Requirements.pdf"],
-        planning=["Copy of CS1 Final Project 0_ Pick a Problem (1).docx", "Copy of CS1 Final Project 1_ Design (1).docx"],
+        description="My site is a win simulator for soccer games."
+        "The user inputs information about the teams and the site outputs the simulated match",
+        sources=["I worked on it with help from a LLM", "Code help request.pdf",
+        "Code help request (1).pdf","Code help request (2).pdf", "Code help request (3).pdf",
+        "Code help request (4).pdf", "Code help request (5).pdf",
+        "Code help request (6).pdf", "Code help request (7).pdf", "Review Code Requirements.pdf"],
+        planning=["Copy of CS1 Final Project 0_ Pick a Problem (1).docx",
+        "Copy of CS1 Final Project 1_ Design (1).docx"],
         links=["https://github.com/ekoaskew-spec/CISC-Win-Simulator-"]
         )
 
@@ -69,10 +77,7 @@ LEAGUES = [
     RealLeague(2.4, "Serie A"),
     RealLeague(2.5, "Ligue 1")
     ]
-LEAGUE_NAMES = []
-
-for league in LEAGUES:
-    LEAGUE_NAMES.append(league.name)
+LEAGUE_NAMES = ["Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1"]
 
     
 def find_league(name: str) -> RealLeague:
@@ -88,6 +93,14 @@ def find_league(name: str) -> RealLeague:
     for league in LEAGUES:
         if league.name == name:
             return league
+
+assert_equal(
+    find_league("Premier League"),
+    RealLeague(2.8, "Premier League"))
+
+assert_equal(
+    find_league("La Liga"),
+    RealLeague(2.6, "La Liga"))
 
 def make_team(name: str, scored: float, conceded: float, league_name: str) -> Team:
     """
@@ -106,6 +119,13 @@ def make_team(name: str, scored: float, conceded: float, league_name: str) -> Te
     league = find_league(league_name)
     return Team(name, scored, conceded, 0, league)
 
+
+assert_equal(make_team("Chelsea", 2.5, 1.2, "Premier League"), Team("Chelsea",
+    2.5, 1.2, 0, RealLeague(2.8, "Premier League")))
+
+assert_equal(make_team("Everton", 3.5, 1.7, "Premier League"), Team("Everton",
+    3.5, 1.7, 0, RealLeague(2.8, "Premier League")))
+
 def find_overall_league_average() -> float:
     """
     This function calculates the average goals per game as a baseline 
@@ -123,6 +143,8 @@ def find_overall_league_average() -> float:
         total += league.league_average_goals
     
     return total / len(LEAGUES)
+
+assert_equal(find_overall_league_average(),2.62)
 
 def calculate_team_strength(team: Team, opponent: Team) -> float:
     """
@@ -146,7 +168,13 @@ def calculate_team_strength(team: Team, opponent: Team) -> float:
     
     return (attacking_strength + defending_strength) / 2
 
+
+assert_equal(calculate_team_strength(Team("Man United",2.0, 3.0, 4, RealLeague(2.8, "Premier League")),
+Team("Arsenal",1.0, 4.0, 2, RealLeague(2.8, "Premier League"))),3.206106870229007)
+
 def simulate_game(team1: Team, team2: Team) -> Team:
+    
+# This function has a random element and is unable to be unit tested
     """
     This function inputs the 2 teams and returns an instance of Team that is the winning team
 
@@ -176,6 +204,8 @@ def simulate_game(team1: Team, team2: Team) -> Team:
         return team2
 
 def make_score(winner: Team, loser: Team) -> list[int]:
+    
+# This function has a random element and is unable to be unit tested
     """
     This makes a score by assigning a random number from 1 to 5 and giving that to the winning teams score
     and then randomly assigning a random number from 0 to n-1 for the lower teams score. n being the winning teams score
@@ -202,6 +232,8 @@ def start_round_robin(state: State, teams: list[Team]) -> Page:
     ])
 
 def simulate_round_robin_match(home: Team, away: Team) -> SingleGame:
+
+# This function has a random element and is unable to be unit tested
     """
     This assigns a 20% chance of a draw in any round robin match.
     A random number gets drawn and if it is less than .2, the match is a draw.
@@ -243,6 +275,18 @@ Returns:
     return SingleGame(home, away, home_goals, away_goals)
 
 def simulate_round_robin(teams: list[Team]) -> list[SingleGame]:
+    """
+    Thid simulates every match in the round robin tournament
+
+args:
+    teams(list[Team])
+    
+    
+Returns:
+    This returns a list SingleGame instances
+    """
+# This function has a random element and is unable to be unit tested
+
     matches = []
     
     for i in range(len(teams)):
@@ -256,6 +300,15 @@ def simulate_round_robin(teams: list[Team]) -> list[SingleGame]:
     return matches
 
 def make_initial_standings(teams: list[Team]) -> list[TeamStanding]:
+    """
+    This creates the first set of standings
+
+args:
+    teams(list[Team])
+    
+Returns:
+    This returns a list of TeamStanding instances
+    """
     standings = []
     
     for team in teams:
@@ -264,12 +317,38 @@ def make_initial_standings(teams: list[Team]) -> list[TeamStanding]:
         standings.append(standing)
     return standings
 
+assert_equal(make_initial_standings(([make_team("Arsenal", 2.0, 1.0, "Premier League"),
+         make_team("Chelsea", 1.8, 1.2, "La Liga")])), [
+    TeamStanding(make_team("Arsenal", 2.0, 1.0, "Premier League"), 0, 0, 0, 0, 0, 0),
+    TeamStanding(make_team("Chelsea", 1.8, 1.2, "La Liga"), 0, 0, 0, 0, 0, 0)
+])
+
 def find_standing(standings: list[TeamStanding], team: Team) -> TeamStanding:
+    """
+    This finds the correct standings to update
+
+args:
+    standings(list[TeamStanding])
+    team(Team)
+    
+Returns:
+    This returns an instance of the dataclass TeamStanding
+    """
     for standing in standings:
         if standing.team == team:
             return standing
 
-def update_standings(standings: list[TeamStanding],match: SingleGame) -> None:
+def update_standings(standings: list[TeamStanding], match: SingleGame) -> None:
+    """
+    This updates the standings with the teams ranked from most points to least points
+
+args:
+    standings(list[TeamStanding])
+    match(SingleGame)
+    
+Returns:
+
+    """
     
     home_standing = find_standing(standings, match.home)
     away_standing = find_standing(standings, match.away)
@@ -297,6 +376,16 @@ def update_standings(standings: list[TeamStanding],match: SingleGame) -> None:
         away_standing.points += 1
         
 def calculate_standings(teams: list[Team], matches: list[SingleGame]) -> list[TeamStanding]:
+    """
+    This calculates the updated standings for each set of group stage matches
+
+args:
+    teams(list[Team])
+    matches(list[SingleGame])
+    
+Returns:
+    This returns a list of TeamStanding instances
+    """
     
     standings = make_initial_standings(teams)
     
@@ -332,6 +421,8 @@ def sort_standings(standings: list[TeamStanding]) -> list[TeamStanding]:
     return standings
 
 def simulate_knockout_match(home: Team, away: Team) -> SingleGame:
+
+# This function has a random element and is unable to be unit tested
     """
     This simulates a singular knockout game
     
@@ -362,10 +453,24 @@ def simulate_knockout_match(home: Team, away: Team) -> SingleGame:
     return SingleGame(home,away,home_goals,away_goals)
 
 def find_match_winner(match: SingleGame) -> Team:
+    """
+    This finds the winner of the match
+
+args:
+    match(SingleGame)
+    
+Returns:
+    This returns an instance of Team which represents the team that won the match
+    """
     if match.home_goals > match.away_goals:
         return match.home
     else:
         return match.away
+
+assert_equal(find_match_winner(SingleGame(make_team("Aston Villa", 2.0, 1.0, "Premier League")
+    , make_team("Barca", 1.8, 1.2, "La Liga"), 3, 1)), make_team("Aston Villa", 2.0, 1.0, "Premier League"))
+assert_equal(find_match_winner(SingleGame(make_team("Aston Villa", 2.0, 1.0, "Premier League"),
+    make_team("Barca", 1.8, 1.2, "La Liga"), 0, 2)), make_team("Barca", 1.8, 1.2, "La Liga"))
 
 @route
 def index(state: State) -> Page:
@@ -375,22 +480,58 @@ def index(state: State) -> Page:
         "This site will simulate soccer games of your choosing for you.\n",
         "Click get started and you will be asked whether you want to do a Single Game"
         ", Round Robin, or Knockout Round.\n\n",
-        "If you want to do a Single Game, you will enter in 2 teams and their goals per game and goals conceded per game for the season.\n\n",
-        "If you want to do a Round Robin, you will enter in 4-6 teams and their goals per game and goals conceded per game for the season.\n\n",
+        "If you want to do a Single Game, you will enter in 2 teams and"
+        "their goals per game and goals conceded per game for the season.\n\n",
+        "If you want to do a Round Robin, you will enter in 4-6 teams and their goals per game"
+        "and goals conceded per game for the season.\n\n",
         "If you want to do a Knockout Round,"
-        " you will either enter in 4 teams or 8 teams and their goals per game and goals conceded per game for the season.\n\n",
+        " you will either enter in 4 teams or 8 teams and their goals per game and"
+        "goals conceded per game for the season.\n\n",
         "Good Luck!\n",
         Button("Get Started", "clicked_get_started"),
     ])
-
 
 @route
 def clicked_get_started(state: State) -> Page:
     return Page(state, [
         "This is the Mode Selection Screen.\n",
+        "Choose Single Game if you want to play just one game.\n",
+        "Choose Round Robin if you want to play a group stage style tournament",
+        "like in the beginning of the World Cup.\n",
+        "Choose Knockout Round if you want to play a knockout round style like any playoff bracket "
+        "or the second half of the World Cup.\n",
         SelectBox("selected_mode", ["Single Game", "Round Robin", "Knockout Bracket"], ""),
         Button("Submit", "submitted_game_choice"),
    ])
+
+
+assert_equal(clicked_get_started(State(
+    round_robin_teams=[],
+    knockout_teams=[],
+    show_knockout_scores=True,
+    knockout_winners=[]
+)).state, State(
+    round_robin_teams=[],
+    knockout_teams=[],
+    show_knockout_scores=True,
+    knockout_winners=[]
+))
+assert_equal(clicked_get_started(State(
+    round_robin_teams=[],
+    knockout_teams=[],
+    show_knockout_scores=True,
+    knockout_winners=[]
+)).content, [
+    "This is the Mode Selection Screen.\n",
+        "Choose Single Game if you want to play just one game.\n",
+        "Choose Round Robin if you want to play a group stage style tournament",
+        "like in the beginning of the World Cup.\n",
+        "Choose Knockout Round if you want to play a knockout round style like any playoff bracket "
+        "or the second half of the World Cup.\n",
+        SelectBox("selected_mode", ["Single Game", "Round Robin", "Knockout Bracket"], ""),
+        Button("Submit", "submitted_game_choice"),
+   ])
+
 
 @route
 def submitted_game_choice(state: State, selected_mode: str) -> Page:
@@ -476,19 +617,54 @@ Row(
 @route
 def entered_single_game_teams(state: State,
     home_name: str,
-    home_scored: float,
-    home_conceded: float,
+    home_scored: str,
+    home_conceded: str,
     home_league: str,
     away_name: str,
-    away_scored: float,
-    away_conceded: float,
+    away_scored: str,
+    away_conceded: str,
     away_league: str,
                               
 ) -> Page:
+    """
+    This enters in the teams for the single game and calculates the winner
+
+args:
+    home_name(str)
+    home_scored(str)
+    home_conceded (str)
+    home_league (str)
+    away_name (str)
+    away_scored(str)
+    away_conceded(str)
+    away_league(str)
     
-    home_team = make_team(home_name, home_scored, home_conceded, home_league)
+Returns:
+    This returns the first page where you can play again
+    """
     
-    away_team = make_team(away_name, away_scored, away_conceded, away_league)
+# This function has a random element and is unable to be unit tested
+    
+    if (home_scored == "" or
+    home_conceded == "" or
+    away_scored == "" or
+    away_conceded == ""):
+
+        return Page(state, [
+        Header("Missing Stats!", 1),
+        "Please enter all team statistics.",
+        Button("Go Back", "clicked_get_started")
+    ])
+
+    home_scored_number = float(home_scored)
+    home_conceded_number = float(home_conceded)
+    away_scored_number = float(away_scored)
+    away_conceded_number = float(away_conceded)
+
+    home_team = make_team(home_name, home_scored_number, home_conceded_number, home_league)
+
+    away_team = make_team(away_name, away_scored_number, away_conceded_number, away_league)
+    
     
     winner = simulate_game(home_team, away_team)
         
@@ -862,54 +1038,74 @@ Row(
 def entered_round_robin_four(
     state: State,
     team1_name: str,
-    team1_scored: float,
-    team1_conceded: float,
+    team1_scored: str,
+    team1_conceded: str,
     team1_league: str,
     team2_name: str,
-    team2_scored: float,
-    team2_conceded: float,
+    team2_scored: str,
+    team2_conceded: str,
     team2_league: str,
     team3_name: str,
-    team3_scored: float,
-    team3_conceded: float,
+    team3_scored: str,
+    team3_conceded: str,
     team3_league: str,
     team4_name: str,
-    team4_scored: float,
-    team4_conceded: float,
+    team4_scored: str,
+    team4_conceded: str,
     team4_league: str
 ) -> Page:
     """
-    This function creats the four teams for the four team round robin
+    This function creates the four teams for the four team round robin
     using the information the user has given for the teams
     
     args:
         state(State)
         team1_name(str)
-        team1_scored(float)
-        team1_conceded(float)
+        team1_scored(str)
+        team1_conceded(str)
         team1_league(str)
         team2_name(str)
-        team2_scored(float)
-        team2_conceded(float)
+        team2_scored(str)
+        team2_conceded(str)
         team2_league(str)
         team3_name(str)
-        team3_scored(float)
-        team3_conceded(float)
+        team3_scored(str)
+        team3_conceded(str)
         team3_league(str)
         team4_name(str)
-        team4_scored(float)
-        team4_conceded(float)
+        team4_scored(str)
+        team4_conceded(str)
         team4_league(str)
     returns:
         This returns the page to advance the round robin process.
     """
 
+    if (team1_scored == "" or team1_conceded == "" or
+        team2_scored == "" or team2_conceded == "" or
+        team3_scored == "" or team3_conceded == "" or
+        team4_scored == "" or team4_conceded == ""):
+
+        return Page(state, [
+            Header("Missing Stats!", 1),
+            "Please enter all team statistics.",
+            Button("Go Back", "clicked_get_started")
+        ])
+
+    team1_scored_number = float(team1_scored)
+    team1_conceded_number = float(team1_conceded)
+    team2_scored_number = float(team2_scored)
+    team2_conceded_number = float(team2_conceded)
+    team3_scored_number = float(team3_scored)
+    team3_conceded_number = float(team3_conceded)
+    team4_scored_number = float(team4_scored)
+    team4_conceded_number = float(team4_conceded)
+    
     teams = []
 
-    teams.append(make_team(team1_name, team1_scored, team1_conceded, team1_league))
-    teams.append(make_team(team2_name, team2_scored, team2_conceded, team2_league))
-    teams.append(make_team(team3_name, team3_scored, team3_conceded, team3_league))
-    teams.append(make_team(team4_name, team4_scored, team4_conceded, team4_league))
+    teams.append(make_team(team1_name, team1_scored_number, team1_conceded_number, team1_league))
+    teams.append(make_team(team2_name, team2_scored_number, team2_conceded_number, team2_league))
+    teams.append(make_team(team3_name, team3_scored_number, team3_conceded_number, team3_league))
+    teams.append(make_team(team4_name, team4_scored_number, team4_conceded_number, team4_league))
 
     return start_round_robin(state, teams)
 
@@ -917,34 +1113,88 @@ def entered_round_robin_four(
 def entered_round_robin_five(
     state: State,
     team1_name: str,
-    team1_scored: float,
-    team1_conceded: float,
+    team1_scored: str,
+    team1_conceded: str,
     team1_league: str,
     team2_name: str,
-    team2_scored: float,
-    team2_conceded: float,
+    team2_scored: str,
+    team2_conceded: str,
     team2_league: str,
     team3_name: str,
-    team3_scored: float,
-    team3_conceded: float,
+    team3_scored: str,
+    team3_conceded: str,
     team3_league: str,
     team4_name: str,
-    team4_scored: float,
-    team4_conceded: float,
+    team4_scored: str,
+    team4_conceded: str,
     team4_league: str,
     team5_name: str,
-    team5_scored: float,
-    team5_conceded: float,
+    team5_scored: str,
+    team5_conceded: str,
     team5_league: str
 ) -> Page:
 
+    """
+    This function creates the five teams for the five team round robin
+    using the information the user has given for the teams
+    
+    args:
+        state(State)
+        team1_name(str)
+        team1_scored(str)
+        team1_conceded(str)
+        team1_league(str)
+        team2_name(str)
+        team2_scored(str)
+        team2_conceded(str)
+        team2_league(str)
+        team3_name(str)
+        team3_scored(str)
+        team3_conceded(str)
+        team3_league(str)
+        team4_name(str)
+        team4_scored(str)
+        team4_conceded(str)
+        team4_league(str)
+        team5_name(str)
+        team5_scored(str)
+        team5_conceded(str)
+        team5_league(str)
+        
+    returns:
+        This returns the page to advance the round robin process.
+    """
+
+    if (team1_scored == "" or team1_conceded == "" or
+        team2_scored == "" or team2_conceded == "" or
+        team3_scored == "" or team3_conceded == "" or
+        team4_scored == "" or team4_conceded == "" or
+        team5_scored == "" or team5_conceded == ""):
+
+        return Page(state, [
+            Header("Missing Stats!", 1),
+            "Please enter all team statistics.",
+            Button("Go Back", "clicked_get_started")
+        ])
+
+    team1_scored_number = float(team1_scored)
+    team1_conceded_number = float(team1_conceded)
+    team2_scored_number = float(team2_scored)
+    team2_conceded_number = float(team2_conceded)
+    team3_scored_number = float(team3_scored)
+    team3_conceded_number = float(team3_conceded)
+    team4_scored_number = float(team4_scored)
+    team4_conceded_number = float(team4_conceded)
+    team5_scored_number = float(team5_scored)
+    team5_conceded_number = float(team5_conceded)
+    
     teams = []
 
-    teams.append(make_team(team1_name, team1_scored, team1_conceded, team1_league))
-    teams.append(make_team(team2_name, team2_scored, team2_conceded, team2_league))
-    teams.append(make_team(team3_name, team3_scored, team3_conceded, team3_league))
-    teams.append(make_team(team4_name, team4_scored, team4_conceded, team4_league))
-    teams.append(make_team(team5_name, team5_scored, team5_conceded, team5_league))
+    teams.append(make_team(team1_name, team1_scored_number, team1_conceded_number, team1_league))
+    teams.append(make_team(team2_name, team2_scored_number, team2_conceded_number, team2_league))
+    teams.append(make_team(team3_name, team3_scored_number, team3_conceded_number, team3_league))
+    teams.append(make_team(team4_name, team4_scored_number, team4_conceded_number, team4_league))
+    teams.append(make_team(team5_name, team5_scored_number, team5_conceded_number, team5_league))
 
     return start_round_robin(state, teams)
 
@@ -952,44 +1202,117 @@ def entered_round_robin_five(
 def entered_round_robin_six(
     state: State,
     team1_name: str,
-    team1_scored: float,
-    team1_conceded: float,
+    team1_scored: str,
+    team1_conceded: str,
     team1_league: str,
     team2_name: str,
-    team2_scored: float,
-    team2_conceded: float,
+    team2_scored: str,
+    team2_conceded: str,
     team2_league: str,
     team3_name: str,
-    team3_scored: float,
-    team3_conceded: float,
+    team3_scored: str,
+    team3_conceded: str,
     team3_league: str,
     team4_name: str,
-    team4_scored: float,
-    team4_conceded: float,
+    team4_scored: str,
+    team4_conceded: str,
     team4_league: str,
     team5_name: str,
-    team5_scored: float,
-    team5_conceded: float,
+    team5_scored: str,
+    team5_conceded: str,
     team5_league: str,
     team6_name: str,
-    team6_scored: float,
-    team6_conceded: float,
+    team6_scored: str,
+    team6_conceded: str,
     team6_league: str
 ) -> Page:
+    
+    """
+    This function creates the four teams for the six team round robin
+    using the information the user has given for the teams
+    
+    args:
+        state(State)
+        team1_name(str)
+        team1_scored(str)
+        team1_conceded(str)
+        team1_league(str)
+        team2_name(str)
+        team2_scored(str)
+        team2_conceded(str)
+        team2_league(str)
+        team3_name(str)
+        team3_scored(str)
+        team3_conceded(str)
+        team3_league(str)
+        team4_name(str)
+        team4_scored(str)
+        team4_conceded(str)
+        team4_league(str)
+        team5_name(str)
+        team5_scored(str)
+        team5_conceded(str)
+        team5_league(str)
+        team6_name(str)
+        team6_scored(str)
+        team6_conceded(str)
+        team6_league(str)
+        
+    returns:
+        This returns the page to advance the round robin process.
+    """
+
+    if (team1_scored == "" or team1_conceded == "" or
+        team2_scored == "" or team2_conceded == "" or
+        team3_scored == "" or team3_conceded == "" or
+        team4_scored == "" or team4_conceded == "" or
+        team5_scored == "" or team5_conceded == "" or
+        team6_scored == "" or team6_conceded == ""):
+
+        return Page(state, [
+            Header("Missing Stats!", 1),
+            "Please enter all team statistics.",
+            Button("Go Back", "clicked_get_started")
+        ])
+
+    team1_scored_number = float(team1_scored)
+    team1_conceded_number = float(team1_conceded)
+    team2_scored_number = float(team2_scored)
+    team2_conceded_number = float(team2_conceded)
+    team3_scored_number = float(team3_scored)
+    team3_conceded_number = float(team3_conceded)
+    team4_scored_number = float(team4_scored)
+    team4_conceded_number = float(team4_conceded)
+    team5_scored_number = float(team5_scored)
+    team5_conceded_number = float(team5_conceded)
+    team6_scored_number = float(team6_scored)
+    team6_conceded_number = float(team6_conceded)
+
 
     teams = []
 
-    teams.append(make_team(team1_name, team1_scored, team1_conceded, team1_league))
-    teams.append(make_team(team2_name, team2_scored, team2_conceded, team2_league))
-    teams.append(make_team(team3_name, team3_scored, team3_conceded, team3_league))
-    teams.append(make_team(team4_name, team4_scored, team4_conceded, team4_league))
-    teams.append(make_team(team5_name, team5_scored, team5_conceded, team5_league))
-    teams.append(make_team(team6_name, team6_scored, team6_conceded, team6_league))
+    teams.append(make_team(team1_name, team1_scored_number, team1_conceded_number, team1_league))
+    teams.append(make_team(team2_name, team2_scored_number, team2_conceded_number, team2_league))
+    teams.append(make_team(team3_name, team3_scored_number, team3_conceded_number, team3_league))
+    teams.append(make_team(team4_name, team4_scored_number, team4_conceded_number, team4_league))
+    teams.append(make_team(team5_name, team5_scored_number, team5_conceded_number, team5_league))
+    teams.append(make_team(team6_name, team6_scored_number, team6_conceded_number, team6_league))
 
     return start_round_robin(state, teams)
 
 @route
 def round_robin_results(state: State) -> Page:
+    """
+    This will display the results from the round robin
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the page where the user can go back to the start and play again
+    """
+# This function has a random element and is unable to be unit tested
+
     teams = state.round_robin_teams
     
     matches = simulate_round_robin(teams)
@@ -998,7 +1321,8 @@ def round_robin_results(state: State) -> Page:
     standings = sort_standings(standings)
     
     content = [Header("Round Robin Teams", 1)]
-    
+    for team in state.round_robin_teams:
+        content.append(team.name + " (" + team.league.name + ")")
     content.append(Header("Match Results", 2))
     
     for match in matches:
@@ -1031,6 +1355,15 @@ def entered_round_robin_teams(state: State) -> Page:
 
 @route
 def knockout_four(state: State) -> Page:
+    """
+    This function displays the teams for the 4 team knockout bracket
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the page where we see the results for the 4 team knockout bracket
+    """
     return Page(state, [
         Header("Enter 4 Teams", 1),
         "You will enter teams next\n",
@@ -1120,6 +1453,15 @@ Row(
 
 @route
 def knockout_eight(state: State) -> Page:
+    """
+    This function displays the teams for the 8 team knockout bracket
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the page where we see the results for the 8 team knockout bracket
+    """
     return Page(state, [
         Header("Enter 8 Teams", 1),
         "You will enter teams next\n",
@@ -1286,28 +1628,76 @@ Row(
 def entered_knockout_four(
     state: State,
     team1_name: str,
-    team1_scored: float,
-    team1_conceded: float,
+    team1_scored: str,
+    team1_conceded: str,
     team1_league: str,
     team2_name: str,
-    team2_scored: float,
-    team2_conceded: float,
+    team2_scored: str,
+    team2_conceded: str,
     team2_league: str,
     team3_name: str,
-    team3_scored: float,
-    team3_conceded: float,
+    team3_scored: str,
+    team3_conceded: str,
     team3_league: str,
     team4_name: str,
-    team4_scored: float,
-    team4_conceded: float,
+    team4_scored: str,
+    team4_conceded: str,
     team4_league: str,
     show_scores: bool
 ) -> Page:
     
-    team1 = make_team(team1_name, team1_scored, team1_conceded, team1_league)
-    team2 = make_team(team2_name, team2_scored, team2_conceded, team2_league)
-    team3 = make_team(team3_name, team3_scored, team3_conceded, team3_league)
-    team4 = make_team(team4_name, team4_scored, team4_conceded, team4_league)
+    """
+    This function creates the four teams for the four team round robin
+    using the information the user has given for the teams
+    
+    args:
+        state(State)
+        team1_name(str)
+        team1_scored(str)
+        team1_conceded(str)
+        team1_league(str)
+        team2_name(str)
+        team2_scored(str)
+        team2_conceded(str)
+        team2_league(str)
+        team3_name(str)
+        team3_scored(str)
+        team3_conceded(str)
+        team3_league(str)
+        team4_name(str)
+        team4_scored(str)
+        team4_conceded(str)
+        team4_league(str)
+        show_scores(bool)
+        
+    returns:
+        This returns the page to begin the 4 team knockout round.
+    """
+    
+    if (team1_scored == "" or team1_conceded == "" or
+        team2_scored == "" or team2_conceded == "" or
+        team3_scored == "" or team3_conceded == "" or
+        team4_scored == "" or team4_conceded == ""):
+
+        return Page(state, [
+            Header("Missing Stats!", 1),
+            "Please enter all team statistics.",
+            Button("Go Back", "clicked_get_started")
+        ])
+    
+    team1_scored_number = float(team1_scored)
+    team1_conceded_number = float(team1_conceded)
+    team2_scored_number = float(team2_scored)
+    team2_conceded_number = float(team2_conceded)
+    team3_scored_number = float(team3_scored)
+    team3_conceded_number = float(team3_conceded)
+    team4_scored_number = float(team4_scored)
+    team4_conceded_number = float(team4_conceded)
+    
+    team1 = make_team(team1_name, team1_scored_number, team1_conceded_number, team1_league)
+    team2 = make_team(team2_name, team2_scored_number, team2_conceded_number, team2_league)
+    team3 = make_team(team3_name, team3_scored_number, team3_conceded_number, team3_league)
+    team4 = make_team(team4_name, team4_scored_number, team4_conceded_number, team4_league)
     
     teams = [team1, team2, team3, team4]
     
@@ -1315,56 +1705,134 @@ def entered_knockout_four(
     state.show_knockout_scores = show_scores
     
     return Page(state, [
-        Header("Knockout Teams", 1),
-        "Your four teams have been entered!",
-        Button("Start Tournament", "start_knockout_four")
+    Header("Knockout Teams", 1),
+    "Your four teams have been entered!",
+    Button("Start Tournament", "start_knockout_four")
     ])
 @route
 def entered_knockout_eight(
     state: State,
     team1_name: str,
-    team1_scored: float,
-    team1_conceded: float,
+    team1_scored: str,
+    team1_conceded: str,
     team1_league: str,
     team2_name: str,
-    team2_scored: float,
-    team2_conceded: float,
+    team2_scored: str,
+    team2_conceded: str,
     team2_league: str,
     team3_name: str,
-    team3_scored: float,
-    team3_conceded: float,
+    team3_scored: str,
+    team3_conceded: str,
     team3_league: str,
     team4_name: str,
-    team4_scored: float,
-    team4_conceded: float,
+    team4_scored: str,
+    team4_conceded: str,
     team4_league: str,
     team5_name: str,
-    team5_scored: float,
-    team5_conceded: float,
+    team5_scored: str,
+    team5_conceded: str,
     team5_league: str,
     team6_name: str,
-    team6_scored: float,
-    team6_conceded: float,
+    team6_scored: str,
+    team6_conceded: str,
     team6_league: str,
     team7_name: str,
-    team7_scored: float,
-    team7_conceded: float,
+    team7_scored: str,
+    team7_conceded: str,
     team7_league: str,
     team8_name: str,
-    team8_scored: float,
-    team8_conceded: float,
+    team8_scored: str,
+    team8_conceded: str,
     team8_league: str,
     show_scores: bool
 ) -> Page:
     
-    team1 = make_team(team1_name, team1_scored, team1_conceded, team1_league)
-    team2 = make_team(team2_name, team2_scored, team2_conceded, team2_league)
-    team3 = make_team(team3_name, team3_scored, team3_conceded, team3_league)
-    team4 = make_team(team4_name, team4_scored, team4_conceded, team4_league)
-    team5 = make_team(team5_name, team5_scored, team5_conceded, team5_league)
-    team6 = make_team(team6_name, team6_scored, team6_conceded, team6_league)
-    team7 = make_team(team7_name, team7_scored, team7_conceded, team7_league)
-    team8 = make_team(team8_name, team8_scored, team8_conceded, team8_league)
+    """
+    This function creates the four teams for the 8 team knockout round
+    using the information the user has given for the teams
+    
+    args:
+        state(State)
+        team1_name(str)
+        team1_scored(str)
+        team1_conceded(str)
+        team1_league(str)
+        team2_name(str)
+        team2_scored(str)
+        team2_conceded(str)
+        team2_league(str)
+        team3_name(str)
+        team3_scored(str)
+        team3_conceded(str)
+        team3_league(str)
+        team4_name(str)
+        team4_scored(str)
+        team4_conceded(str)
+        team4_league(str)
+        team5_name(str)
+        team5_scored(str)
+        team5_conceded(str)
+        team5_league(str)
+        team6_name(str)
+        team6_scored(str)
+        team6_conceded(str)
+        team6_league(str)
+        team7_name(str)
+        team7_scored(str)
+        team7_conceded(str)
+        team7_league(str)
+        team8_name(str)
+        team8_scored(str)
+        team8_conceded(str)
+        team8_league(str)
+        show_scores(bool)
+        
+    returns:
+        This returns the page to advance the 8 team knockout bracket.
+    """
+    
+    if (team1_scored == "" or team1_conceded == "" or
+        team2_scored == "" or team2_conceded == "" or
+        team3_scored == "" or team3_conceded == "" or
+        team4_scored == "" or team4_conceded == "" or
+        team5_scored == "" or team5_conceded == "" or
+        team6_scored == "" or team6_conceded == "" or
+        team7_scored == "" or team7_conceded == "" or
+        team8_scored == "" or team8_conceded == ""):
+
+        return Page(state, [
+            Header("Missing Stats!", 1),
+            "Please enter all team statistics.",
+            Button("Go Back", "clicked_get_started")
+        ])
+    
+    team1_scored_number = float(team1_scored)
+    team1_conceded_number = float(team1_conceded)
+    team2_scored_number = float(team2_scored)
+    team2_conceded_number = float(team2_conceded)
+    team3_scored_number = float(team3_scored)
+    team3_conceded_number = float(team3_conceded)
+    team4_scored_number = float(team4_scored)
+    team4_conceded_number = float(team4_conceded)
+    team5_scored_number = float(team5_scored)
+    team5_conceded_number = float(team5_conceded)
+    team6_scored_number = float(team6_scored)
+    team6_conceded_number = float(team6_conceded)
+    team7_scored_number = float(team7_scored)
+    team7_conceded_number = float(team7_conceded)
+    team8_scored_number = float(team8_scored)
+    team8_conceded_number = float(team8_conceded)
+    
+    
+    
+    team1 = make_team(team1_name, team1_scored_number, team1_conceded_number, team1_league)
+    team2 = make_team(team2_name, team2_scored_number, team2_conceded_number, team2_league)
+    team3 = make_team(team3_name, team3_scored_number, team3_conceded_number, team3_league)
+    team4 = make_team(team4_name, team4_scored_number, team4_conceded_number, team4_league)
+    team5 = make_team(team5_name, team5_scored_number, team5_conceded_number, team5_league)
+    team6 = make_team(team6_name, team6_scored_number, team6_conceded_number, team6_league)
+    team7 = make_team(team7_name, team7_scored_number, team7_conceded_number, team7_league)
+    team8 = make_team(team8_name, team8_scored_number, team8_conceded_number, team8_league)
     
     teams = [team1, team2, team3, team4, team5, team6, team7, team8]
     
@@ -1379,6 +1847,20 @@ def entered_knockout_eight(
 
 @route
 def start_knockout_eight(state: State) -> Page:
+    
+    """
+    Here we display the matches for the eight team knockout bracket
+    and create the matchups and display the winners and scores. 
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the page start_knockout_four,
+        and proceeds to the semi finals of the 8 team knockout tournament
+    """
+# This function has a random element and is unable to be unit tested
+
     teams = state.knockout_teams
 
     match1 = simulate_knockout_match(teams[0], teams[7])
@@ -1435,6 +1917,19 @@ def start_knockout_eight(state: State) -> Page:
 
 @route
 def start_knockout_four(state: State) -> Page:
+    """
+    Here we display the matches for the four team knockout bracket
+    and create the matchups and display the winners and scores. 
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the page knockout_final,
+        and proceeds to the finals of the 8 and 4 team knockout tournaments
+    """
+# This function has a random element and is unable to be unit tested
+
     teams = state.knockout_teams
     
     match1 = simulate_knockout_match(teams[0], teams[3])
@@ -1484,6 +1979,17 @@ def start_knockout_four(state: State) -> Page:
                        
 @route
 def knockout_final(state: State) -> Page:
+    """
+    This is the final for the 4 and 8 team knockout tournaments 
+    
+    args:
+        state(State)
+
+    returns:
+        This returns the index page to go back to the start of the website
+    """
+# This function has a random element and is unable to be unit tested
+
     finalists = state.knockout_winners
     
     final_match = simulate_knockout_match(finalists[0], finalists[1])
@@ -1507,6 +2013,10 @@ def knockout_final(state: State) -> Page:
     content.append(Header("Champion!", 2))
     content.append(champion.name)
     
+    
+    content.append(
+        Button("Play Again", "index"))
+
     return Page(state,content)
 
 @route
@@ -1515,5 +2025,7 @@ def entered_knockout_bracket_teams(state: State) -> Page:
         "This will show the result of your knockout bracket.\n",
         Button("Play Again", "index")
    ])
+
+
   
 start_server(State([], [], True, []))
